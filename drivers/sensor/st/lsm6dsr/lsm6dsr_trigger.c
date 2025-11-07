@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+#include "lsm6dsr_reg.h"
 #define DT_DRV_COMPAT st_lsm6dsr
 
 #include <zephyr/device.h>
@@ -117,32 +118,55 @@ static void lsm6dsr_work_cb(struct k_work *work)
 
 int lsm6dsr_init_interrupt(const struct device *dev)
 {
-	const struct lsm6dsr_config *config = dev->config;
+	const struct lsm6dsr_config *cfg = dev->config;
+	stmdev_ctx_t *ctx = (stmdev_ctx_t *)&cfg->ctx;
 	struct lsm6dsr_data *drv_data = dev->data;
+	lsm6dsr_pin_int1_route_t int1_route;
 
-	if (!gpio_is_ready_dt(&config->int_gpio)) {
+	if (!gpio_is_ready_dt(&cfg->int_gpio)) {
 		LOG_ERR("GPIO device not ready");
 		return -ENODEV;
 	}
 
-	gpio_pin_configure_dt(&config->int_gpio, GPIO_INPUT);
+	gpio_pin_configure_dt(&cfg->int_gpio, GPIO_INPUT);
 
-	gpio_init_callback(&drv_data->gpio_cb, lsm6dsr_gpio_callback, BIT(config->int_gpio.pin));
+	gpio_init_callback(&drv_data->gpio_cb, lsm6dsr_gpio_callback, BIT(cfg->int_gpio.pin));
 
-	if (gpio_add_callback(config->int_gpio.port, &drv_data->gpio_cb) < 0) {
+	if (gpio_add_callback(cfg->int_gpio.port, &drv_data->gpio_cb) < 0) {
 		LOG_ERR("Could not set gpio callback.");
 		return -EIO;
 	}
 
-	/* enable data-ready interrupt */
-	if (drv_data->hw_tf->update_reg(
-		    dev, LSM6DSR_REG_INT1_CTRL,
-		    LSM6DSR_MASK_INT1_CTRL_DRDY_XL | LSM6DSR_MASK_INT1_CTRL_DRDY_G,
-		    BIT(LSM6DSR_SHIFT_INT1_CTRL_DRDY_XL) | BIT(LSM6DSR_SHIFT_INT1_CTRL_DRDY_G)) <
-	    0) {
-		LOG_ERR("Could not enable data-ready interrupt.");
+	/* enable data-ready interrupt for accel and gyro */
+	if (lsm6dsr_pin_int1_route_get(ctx, &int1_route)) {
+		LOG_ERR("Failed to read int1 route");
 		return -EIO;
 	}
+
+	int1_route.int1_ctrl.int1_drdy_xl = 1;
+	int1_route.int1_ctrl.int1_drdy_g = 1;
+
+	if (lsm6dsr_pin_int1_route_set(ctx, &int1_route)) {
+		LOG_ERR("Failed to enable data-ready interrupt.");
+		return -EIO;
+	}
+
+	////////////////////////////////////////////////////////////////////////////////
+
+	int1_route.int1_ctrl.int1_drdy_xl = 0;
+	int1_route.int1_ctrl.int1_drdy_g = 0;
+
+	if (lsm6dsr_pin_int1_route_get(ctx, &int1_route)) {
+		LOG_ERR("Failed to read int1 route");
+		return -EIO;
+	}
+
+	if (int1_route.int1_ctrl.int1_drdy_xl != 1) {
+		LOG_ERR("FAIIIIIIIL");
+		return -EIO;
+	}
+
+	////////////////////////////////////////////////////////////////////////////////
 
 	drv_data->dev = dev;
 

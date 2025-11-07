@@ -8,6 +8,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+#include "lsm6dsr_reg.h"
 #define DT_DRV_COMPAT st_lsm6dsr
 
 #include <zephyr/drivers/sensor.h>
@@ -92,29 +93,14 @@ static int lsm6dsr_gyro_range_to_fs_val(int32_t range)
 }
 #endif
 
-static inline int lsm6dsr_reboot(const struct device *dev)
-{
-	struct lsm6dsr_data *data = dev->data;
-
-	if (data->hw_tf->update_reg(dev, LSM6DSR_REG_CTRL3_C, LSM6DSR_MASK_CTRL3_C_BOOT,
-				    1 << LSM6DSR_SHIFT_CTRL3_C_BOOT) < 0) {
-		return -EIO;
-	}
-
-	/* Wait sensor turn-on time as per datasheet */
-	k_busy_wait(USEC_PER_MSEC * 35U);
-
-	return 0;
-}
-
 static int lsm6dsr_accel_set_fs_raw(const struct device *dev, uint8_t fs)
 {
 	struct lsm6dsr_data *data = dev->data;
 
-	if (data->hw_tf->update_reg(dev, LSM6DSR_REG_CTRL1_XL, LSM6DSR_MASK_CTRL1_XL_FS_XL,
-				    fs << LSM6DSR_SHIFT_CTRL1_XL_FS_XL) < 0) {
-		return -EIO;
-	}
+	// if (data->hw_tf->update_reg(dev, LSM6DSR_REG_CTRL1_XL, LSM6DSR_MASK_CTRL1_XL_FS_XL,
+	// 			    fs << LSM6DSR_SHIFT_CTRL1_XL_FS_XL) < 0) {
+	// 	return -EIO;
+	// }
 
 	return 0;
 }
@@ -123,10 +109,10 @@ static int lsm6dsr_accel_set_odr_raw(const struct device *dev, uint8_t odr)
 {
 	struct lsm6dsr_data *data = dev->data;
 
-	if (data->hw_tf->update_reg(dev, LSM6DSR_REG_CTRL1_XL, LSM6DSR_MASK_CTRL1_XL_ODR_XL,
-				    odr << LSM6DSR_SHIFT_CTRL1_XL_ODR_XL) < 0) {
-		return -EIO;
-	}
+	// if (data->hw_tf->update_reg(dev, LSM6DSR_REG_CTRL1_XL, LSM6DSR_MASK_CTRL1_XL_ODR_XL,
+	// 			    odr << LSM6DSR_SHIFT_CTRL1_XL_ODR_XL) < 0) {
+	// 	return -EIO;
+	// }
 
 	data->accel_freq = lsm6dsr_odr_to_freq_val(odr);
 
@@ -139,29 +125,29 @@ static int lsm6dsr_gyro_set_fs_raw(const struct device *dev, uint8_t fs)
 
 	switch (fs) {
 	case GYRO_FULLSCALE_125: {
-		if (data->hw_tf->update_reg(dev, LSM6DSR_REG_CTRL2_G,
-					    LSM6DSR_MASK_CTRL2_FS4000 | LSM6DSR_MASK_CTRL2_FS125 |
-						    LSM6DSR_MASK_CTRL2_G_FS_G,
-					    1 << LSM6DSR_SHIFT_CTRL2_FS125) < 0) {
-			return -EIO;
-		}
+		// if (data->hw_tf->update_reg(dev, LSM6DSR_REG_CTRL2_G,
+		// 			    LSM6DSR_MASK_CTRL2_FS4000 | LSM6DSR_MASK_CTRL2_FS125 |
+		// 				    LSM6DSR_MASK_CTRL2_G_FS_G,
+		// 			    1 << LSM6DSR_SHIFT_CTRL2_FS125) < 0) {
+		// 	return -EIO;
+		// }
 		break;
 	}
 	case GYRO_FULLSCALE_4000: {
-		if (data->hw_tf->update_reg(dev, LSM6DSR_REG_CTRL2_G,
-					    LSM6DSR_MASK_CTRL2_FS4000 | LSM6DSR_MASK_CTRL2_FS125 |
-						    LSM6DSR_MASK_CTRL2_G_FS_G,
-					    1 << LSM6DSR_SHIFT_CTRL2_FS4000) < 0) {
-			return -EIO;
-		}
+		// if (data->hw_tf->update_reg(dev, LSM6DSR_REG_CTRL2_G,
+		// 			    LSM6DSR_MASK_CTRL2_FS4000 | LSM6DSR_MASK_CTRL2_FS125 |
+		// 				    LSM6DSR_MASK_CTRL2_G_FS_G,
+		// 			    1 << LSM6DSR_SHIFT_CTRL2_FS4000) < 0) {
+		// 	return -EIO;
+		// }
 		break;
 	}
 	default: {
-		if (data->hw_tf->update_reg(dev, LSM6DSR_REG_CTRL2_G,
-					    LSM6DSR_MASK_CTRL2_FS125 | LSM6DSR_MASK_CTRL2_G_FS_G,
-					    fs << LSM6DSR_SHIFT_CTRL2_G_FS_G) < 0) {
-			return -EIO;
-		}
+		// if (data->hw_tf->update_reg(dev, LSM6DSR_REG_CTRL2_G,
+		// 			    LSM6DSR_MASK_CTRL2_FS125 | LSM6DSR_MASK_CTRL2_G_FS_G,
+		// 			    fs << LSM6DSR_SHIFT_CTRL2_G_FS_G) < 0) {
+		// 	return -EIO;
+		// }
 		break;
 	}
 	}
@@ -173,10 +159,10 @@ static int lsm6dsr_gyro_set_odr_raw(const struct device *dev, uint8_t odr)
 {
 	struct lsm6dsr_data *data = dev->data;
 
-	if (data->hw_tf->update_reg(dev, LSM6DSR_REG_CTRL2_G, LSM6DSR_MASK_CTRL2_G_ODR_G,
-				    odr << LSM6DSR_SHIFT_CTRL2_G_ODR_G) < 0) {
-		return -EIO;
-	}
+	// if (data->hw_tf->update_reg(dev, LSM6DSR_REG_CTRL2_G, LSM6DSR_MASK_CTRL2_G_ODR_G,
+	// 			    odr << LSM6DSR_SHIFT_CTRL2_G_ODR_G) < 0) {
+	// 	return -EIO;
+	// }
 
 	data->gyro_freq = lsm6dsr_odr_to_freq_val(odr);
 
@@ -321,34 +307,38 @@ static int lsm6dsr_attr_set(const struct device *dev, enum sensor_channel chan,
 
 static int lsm6dsr_sample_fetch_accel(const struct device *dev)
 {
+	const struct lsm6dsr_config *cfg = dev->config;
+	stmdev_ctx_t *ctx = (stmdev_ctx_t *)&cfg->ctx;
 	struct lsm6dsr_data *data = dev->data;
-	uint8_t buf[6];
+	int16_t buf[3];
 
-	if (data->hw_tf->read_data(dev, LSM6DSR_REG_OUTX_L_XL, buf, sizeof(buf)) < 0) {
-		LOG_DBG("failed to read accel sample");
+	if (lsm6dsr_acceleration_raw_get(ctx, &buf[0])) {
+		LOG_DBG("Failed to read acceleration samples");
 		return -EIO;
 	}
 
-	data->accel_sample_x = (int16_t)((uint16_t)(buf[0]) | ((uint16_t)(buf[1]) << 8));
-	data->accel_sample_y = (int16_t)((uint16_t)(buf[2]) | ((uint16_t)(buf[3]) << 8));
-	data->accel_sample_z = (int16_t)((uint16_t)(buf[4]) | ((uint16_t)(buf[5]) << 8));
+	data->accel_sample_x = buf[0];
+	data->accel_sample_y = buf[1];
+	data->accel_sample_z = buf[2];
 
 	return 0;
 }
 
 static int lsm6dsr_sample_fetch_gyro(const struct device *dev)
 {
+	const struct lsm6dsr_config *cfg = dev->config;
+	stmdev_ctx_t *ctx = (stmdev_ctx_t *)&cfg->ctx;
 	struct lsm6dsr_data *data = dev->data;
-	uint8_t buf[6];
+	uint16_t buf[6];
 
-	if (data->hw_tf->read_data(dev, LSM6DSR_REG_OUTX_L_G, buf, sizeof(buf)) < 0) {
-		LOG_DBG("failed to read gyro sample");
+	if (lsm6dsr_angular_rate_raw_get(ctx, &buf[0])) {
+		LOG_DBG("Failed to read gyroscope sample");
 		return -EIO;
 	}
 
-	data->gyro_sample_x = (int16_t)((uint16_t)(buf[0]) | ((uint16_t)(buf[1]) << 8));
-	data->gyro_sample_y = (int16_t)((uint16_t)(buf[2]) | ((uint16_t)(buf[3]) << 8));
-	data->gyro_sample_z = (int16_t)((uint16_t)(buf[4]) | ((uint16_t)(buf[5]) << 8));
+	data->gyro_sample_x = buf[0];
+	data->gyro_sample_y = buf[1];
+	data->gyro_sample_z = buf[2];
 
 	return 0;
 }
@@ -491,84 +481,89 @@ static DEVICE_API(sensor, lsm6dsr_driver_api) = {
 
 static int lsm6dsr_init_chip(const struct device *dev)
 {
+	const struct lsm6dsr_config *cfg = dev->config;
+	stmdev_ctx_t *ctx = (stmdev_ctx_t *)&cfg->ctx;
 	struct lsm6dsr_data *data = dev->data;
 	uint8_t chip_id;
 
-	if (lsm6dsr_reboot(dev) < 0) {
-		LOG_DBG("failed to reboot device");
+	if (lsm6dsr_boot_set(ctx, 1)) {
+		LOG_DBG("Failed to reset chip");
 		return -EIO;
 	}
 
-	if (data->hw_tf->read_reg(dev, LSM6DSR_REG_WHO_AM_I, &chip_id) < 0) {
-		LOG_DBG("failed reading chip id");
+	/* Wait sensor turn-on time as per datasheet */
+	k_busy_wait(USEC_PER_MSEC * 35U);
+
+	if (lsm6dsr_device_id_get(ctx, &chip_id)) {
+		LOG_DBG("Failed reading chip id");
 		return -EIO;
 	}
-	if (chip_id != LSM6DSR_VAL_WHO_AM_I) {
-		LOG_DBG("invalid chip id 0x%x (expected 0x%x)", chip_id, LSM6DSR_REG_WHO_AM_I);
+
+
+	if (chip_id != LSM6DSR_ID) {
+		LOG_DBG("Invalid chip id 0x%x (expected 0x%x)", chip_id, LSM6DSR_ID);
 		return -EIO;
 	}
 
 	LOG_DBG("chip id 0x%x", chip_id);
 
-	if (lsm6dsr_accel_set_fs_raw(dev, LSM6DSR_DEFAULT_ACCEL_FULLSCALE) < 0) {
+	if (lsm6dsr_xl_full_scale_set(ctx, LSM6DSR_DEFAULT_ACCEL_FULLSCALE)) {
 		LOG_DBG("failed to set accelerometer full-scale");
 		return -EIO;
 	}
+
 	data->accel_sensitivity = LSM6DSR_DEFAULT_ACCEL_SENSITIVITY;
 
-	if (lsm6dsr_accel_set_odr_raw(dev, CONFIG_LSM6DSR_ACCEL_ODR) < 0) {
+
+	if (lsm6dsr_xl_data_rate_set(ctx, CONFIG_LSM6DSR_ACCEL_ODR)) {
 		LOG_DBG("failed to set accelerometer sampling rate");
 		return -EIO;
 	}
 
-	if (lsm6dsr_gyro_set_fs_raw(dev, LSM6DSR_DEFAULT_GYRO_FULLSCALE) < 0) {
-		LOG_DBG("failed to set gyroscope full-scale");
+	if (lsm6dsr_gy_data_rate_set(ctx, LSM6DSR_DEFAULT_GYRO_FULLSCALE)) {
+		LOG_DBG("Failed to set gyroscope full-scale");
 		return -EIO;
 	}
+
 	data->gyro_sensitivity = LSM6DSR_DEFAULT_GYRO_SENSITIVITY;
 
-	if (lsm6dsr_gyro_set_odr_raw(dev, CONFIG_LSM6DSR_GYRO_ODR) < 0) {
-		LOG_DBG("failed to set gyroscope sampling rate");
+	if (lsm6dsr_gy_data_rate_set(ctx, CONFIG_LSM6DSR_GYRO_ODR)) {
+		LOG_DBG("Failed to set gyroscope sampling rate");
 		return -EIO;
 	}
 
-	/* Configure FIFO: Bypass mode --> FIFO disabled */
-	if (data->hw_tf->update_reg(dev, LSM6DSR_REG_FIFO_CTRL4, LSM6DSR_MASK_FIFO_CTRL4_FIFO_MODE,
-				    0 << LSM6DSR_SHIFT_FIFO_CTRL4_FIFO_MODE) < 0) {
-		LOG_DBG("failed to set FIFO mode");
+	if (lsm6dsr_fifo_mode_set(ctx, LSM6DSR_BYPASS_MODE)) {
+		LOG_DBG("Failed to set FIFO mode");
 		return -EIO;
 	}
 
 	/* Configure:
 	 * - BDU: Disable Block data update --> continuous update
-	 * - Bit 1: Must be set to zero for the correct operation of the device
 	 * - IF_INC: Enable auto increment during multiple byte access (burst)
 	 */
-	if (data->hw_tf->update_reg(dev, LSM6DSR_REG_CTRL3_C,
-				    LSM6DSR_MASK_CTRL3_C_BDU | LSM6DSR_MASK_CTRL3_C_MUST_BE_ZERO |
-					    LSM6DSR_MASK_CTRL3_C_IF_INC,
-				    (1 << LSM6DSR_SHIFT_CTRL3_C_BDU) |
-					    (0 << LSM6DSR_SHIFT_CTRL3_C_MUST_BE_ZERO) |
-					    (1 << LSM6DSR_SHIFT_CTRL3_C_IF_INC)) < 0) {
-		LOG_DBG("failed to set BDU, MUST_BE_ZERO and burst");
+	if (lsm6dsr_block_data_update_set(ctx, 0)) {
+		LOG_DBG("Failed to disable block data update");
+		return -EIO;
+	}
+
+	if (lsm6dsr_auto_increment_set(ctx, 1)) {
+		LOG_DBG("Failed to set auto-increment");
 		return -EIO;
 	}
 
 	/* Configure:
 	 * - Disable high performance operation mode for accelerometer
 	 */
-	if (data->hw_tf->update_reg(dev, LSM6DSR_REG_CTRL6_C, LSM6DSR_MASK_CTRL6_C_XL_HM_MODE,
-				    (1 << LSM6DSR_SHIFT_CTRL6_C_XL_HM_MODE)) < 0) {
-		LOG_DBG("failed to disable accelerometer high performance mode");
+	if(lsm6dsr_xl_power_mode_set(ctx, 1)) {
+		LOG_DBG("Failed to disable accelerometer high performance mode");
 		return -EIO;
 	}
 
 	/* Configure:
 	 * - Disable high performance operation mode for gyro
 	 */
-	if (data->hw_tf->update_reg(dev, LSM6DSR_REG_CTRL7_G, LSM6DSR_MASK_CTRL7_G_HM_MODE,
-				    (1 << LSM6DSR_SHIFT_CTRL7_G_HM_MODE)) < 0) {
-		LOG_DBG("failed to disable gyroscope high performance mode");
+	if (lsm6dsr_gy_power_mode_set(ctx, 1)) {
+		LOG_DBG("Failed to disable gyroscope high performance mode");
 		return -EIO;
 	}
 
@@ -577,25 +572,21 @@ static int lsm6dsr_init_chip(const struct device *dev)
 
 static int lsm6dsr_init(const struct device *dev)
 {
-	int ret;
-	const struct lsm6dsr_config *const config = dev->config;
+	struct lsm6dsr_data *data = dev->data;
 
-	ret = config->bus_init(dev);
-	if (ret < 0) {
-		LOG_ERR("Failed to initialize sensor bus");
-		return ret;
+	LOG_INF("Initialize device %s", dev->name);
+	data->dev = dev;
+
+	if (lsm6dsr_init_chip(dev) < 0) {
+		LOG_DBG("failed to initialize chip");
+		return -EIO;
 	}
 
-	ret = lsm6dsr_init_chip(dev);
-	if (ret < 0) {
-		LOG_ERR("Failed to initialize chip");
-		return ret;
-	}
 
 #ifdef CONFIG_LSM6DSR_TRIGGER
-	ret = lsm6dsr_init_interrupt(dev);
-	if (ret < 0) {
-		LOG_ERR("Failed to initialize interrupt.");
+	int ret = lsm6dsr_init_interrupt(dev);
+	if (ret) {
+		LOG_ERR("Failed to initialize interrupt");
 		return ret;
 	}
 #endif
@@ -627,12 +618,34 @@ static int lsm6dsr_init(const struct device *dev)
 #define LSM6DSR_CFG_IRQ(inst)
 #endif /* CONFIG_LSM6DSR_TRIGGER */
 
+/* clang-format off */
+
+/*
+ * Instantiation macros used when a device is on a SPI bus.
+ */
+
+#define LSM6DSR_SPI_OP  (SPI_WORD_SET(8) |				\
+			 SPI_OP_MODE_MASTER |				\
+			 SPI_MODE_CPOL |				\
+			 SPI_MODE_CPHA)
+
+/* #define LSM6DSR_CONFIG_SPI(inst)                                                                   \ */
+/* 	{                                                                                          \ */
+/* 		STMEMSC_CTX_SPI(&lsm6dsr_config_##inst.stmemsc_cfg),                               \ */
+/* 			.stmemsc_cfg = {                                                           \ */
+/* 				.spi = SPI_DT_SPEC_INST_GET(inst, LSM6DSR_SPI_OP),         \ */
+/* 				},                                                                 \ */
+/* 		IF_ENABLED(DT_INST_NODE_HAS_PROP(inst, int1_gpios), (LSM6DSR_CFG_IRQ(inst)))       \ */
+/*         } */
+
 #define LSM6DSR_CONFIG_SPI(inst)                                                                   \
-	{.bus_init = lsm6dsr_spi_init,                                                             \
-	 .bus_cfg.spi = SPI_DT_SPEC_INST_GET(                                                      \
-		 inst, SPI_WORD_SET(8) | SPI_OP_MODE_MASTER | SPI_MODE_CPOL | SPI_MODE_CPHA, 0),   \
-	 COND_CODE_1(DT_INST_NODE_HAS_PROP(inst, irq_gpios),		\
-		(LSM6DSR_CFG_IRQ(inst)), ()) }
+	{                                                                                          \
+		STMEMSC_CTX_SPI(&lsm6dsr_config_##inst.stmemsc_cfg),                               \
+			.stmemsc_cfg = {                                                           \
+				.spi = SPI_DT_SPEC_INST_GET(inst, LSM6DSR_SPI_OP),         \
+				},                                                                 \
+		IF_ENABLED(DT_INST_NODE_HAS_PROP(inst, irq_gpios), (LSM6DSR_CFG_IRQ(inst)))       \
+        }
 
 #define LSM6DSR_DEFINE_SPI(inst)                                                                   \
 	static struct lsm6dsr_data lsm6dsr_data_##inst;                                            \
@@ -662,5 +675,7 @@ static int lsm6dsr_init(const struct device *dev)
 	COND_CODE_1(DT_INST_ON_BUS(inst, spi),				\
 		    (LSM6DSR_DEFINE_SPI(inst)),				\
 		    (LSM6DSR_DEFINE_I2C(inst)))
+
+/* clang-format on */
 
 DT_INST_FOREACH_STATUS_OKAY(LSM6DSR_DEFINE)

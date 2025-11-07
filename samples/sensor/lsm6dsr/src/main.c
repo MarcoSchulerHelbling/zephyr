@@ -95,6 +95,17 @@ int main(void)
 	}
 
 	while (1) {
+	  lsm6dsr_trigger_handler(lsm6dsr_dev, NULL);
+
+
+
+
+
+
+
+
+
+
 		/* Erase previous */
 		printk("\0033\014");
 		printf("LSM6DSR sensor samples:\n\n");
